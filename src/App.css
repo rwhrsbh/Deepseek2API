@@ -196,6 +196,7 @@ textarea { resize: vertical; }
   background: #0b0f14; color: #e6edf3; border-radius: var(--radius);
   padding: 18px; overflow-x: auto; font-size: 12px; line-height: 1.6;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace; margin-bottom: 14px;
+  white-space: pre; word-break: break-word;
 }
 code { background: var(--accent-soft); color: var(--accent); padding: 2px 6px; border-radius: 5px; font-size: 12px; }
 

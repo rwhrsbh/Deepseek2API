@@ -95,7 +95,7 @@ function App() {
         {tab === "models" && <Models models={models} onRefresh={refresh} />}
         {tab === "chat" && <Chat accounts={accounts} models={models} onRefresh={refresh} />}
         {tab === "sessions" && <Sessions onRefresh={refresh} />}
-        {tab === "integrations" && <Integrations status={status} gatewayKey={config?.gateway_key} copied={copied} setCopied={setCopied} />}
+        {tab === "integrations" && <Integrations status={status} gatewayKey={config?.gateway_key} models={models} copied={copied} setCopied={setCopied} />}
       </main>
     </div>
   );
@@ -434,7 +434,7 @@ function Sessions({ onRefresh }: { onRefresh: () => void }) {
   );
 }
 
-function Integrations({ status, gatewayKey, copied, setCopied }: { status: Status | null; gatewayKey: string; copied: boolean; setCopied: (b: boolean) => void }) {
+function Integrations({ status, gatewayKey, models, copied, setCopied }: { status: Status | null; gatewayKey: string; models: ModelEntry[]; copied: boolean; setCopied: (b: boolean) => void }) {
   const base = status?.server_url ?? "http://127.0.0.1:9088";
   const key = gatewayKey ?? "your-gateway-key";
   const opencodeConfig = `{
@@ -442,14 +442,12 @@ function Integrations({ status, gatewayKey, copied, setCopied }: { status: Statu
   "provider": {
     "deepseek-web": {
       "npm": "@ai-sdk/openai-compatible",
-      "name": "DeepSeek Web",
       "options": {
         "baseURL": "${base}/v1",
         "apiKey": "${key}"
       },
       "models": {
-        "deepseek-v4-flash": { "name": "DeepSeek V4 Flash" },
-        "deepseek-v4-pro": { "name": "DeepSeek V4 Pro" }
+        ${models.map((m) => `"${m.id}": {}`).join(",\n        ")}
       }
     }
   }
