@@ -51,14 +51,13 @@ Add to `~/.config/opencode/opencode.jsonc`:
   "provider": {
     "deepseek-web": {
       "npm": "@ai-sdk/openai-compatible",
-      "name": "DeepSeek Web",
       "options": {
         "baseURL": "http://127.0.0.1:9088/v1",
         "apiKey": "<gateway-key-from-app>"
       },
       "models": {
-        "deepseek-v4-flash": { "name": "DeepSeek V4 Flash" },
-        "deepseek-v4-pro": { "name": "DeepSeek V4 Pro" }
+        "deepseek-v4-flash": {},
+        "deepseek-v4-pro": {}
       }
     }
   }
