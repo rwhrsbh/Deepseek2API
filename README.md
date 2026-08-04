@@ -1,49 +1,49 @@
 # Deepseek2API
 
-> **🚧 Work in progress** — активная разработка, API и поведение могут меняться.
+> **🚧 Work in progress** — active development, API and behavior may change.
 
-**Deepseek2API** — десктоп-приложение (Tauri 2 + Rust + React) которое превращает бесплатную веб-версию [chat.deepseek.com](https://chat.deepseek.com) в локальный **OpenAI-совместимый прокси** для opencode, Cline, Roo, ChatBox и других IDE.
+**Deepseek2API** is a desktop app (Tauri 2 + Rust + React) that turns the free web version of [chat.deepseek.com](https://chat.deepseek.com) into a local **OpenAI-compatible proxy** for opencode, Cline, Roo, ChatBox and other IDEs.
 
-Вместо API-ключей DeepSeek (платных) приложение использует твой бесплатный веб-аккаунт DeepSeek и проксирует запросы IDE в веб-интерфейс, отдавая ответы в стандартном OpenAI-формате.
-
----
-
-## ✨ Возможности
-
-- 🖥️ **Локальный OpenAI-совместимый сервер** (`http://127.0.0.1:PORT/v1`)
-  - `/v1/chat/completions` — стриминг и полные ответы
-  - `/v1/models` — список моделей
-- 🔐 **Вход через браузер** — открывает окно с chat.deepseek.com, захватывает токен и куки автоматически. Без ручного копирования.
-- 👥 **Мульти-аккаунт** — несколько аккаунтов, round-robin балансировка, автоматический обход нерабочих (смена аккаунта при 401).
-- 🧠 **Размышления (DeepThink)** — отделяются от ответа в `reasoning_content` (как в opencode).
-- 🛠️ **Tool calling** — тул-вызовы транслируются в DSML-формат DeepSeek и обратно в OpenAI `tool_calls`.
-- 🧑‍💻 Интеграция с **opencode** через `@ai-sdk/openai-compatible`.
+Instead of paid DeepSeek API keys, it uses your free DeepSeek web account and proxies IDE requests to the web interface, returning responses in the standard OpenAI format.
 
 ---
 
-## 🚀 Быстрый старт
+## ✨ Features
 
-### Требования
+- 🖥️ **Local OpenAI-compatible server** (`http://127.0.0.1:PORT/v1`)
+  - `/v1/chat/completions` — streaming and full responses
+  - `/v1/models` — model list
+- 🔐 **Browser login** — opens a window with chat.deepseek.com and captures the token + cookies automatically. No manual copying.
+- 👥 **Multi-account** — multiple accounts with round-robin balancing and automatic fallback when an account fails (401 → switch).
+- 🧠 **DeepThink (reasoning)** — separated from the answer into `reasoning_content` (like opencode).
+- 🛠️ **Tool calling** — tool calls translated to DeepSeek's DSML format and back to OpenAI `tool_calls`.
+- 🧑‍💻 **opencode** integration via `@ai-sdk/openai-compatible`.
+
+---
+
+## 🚀 Quick Start
+
+### Requirements
 - [Rust](https://rustup.rs/) (stable)
 - [Node.js](https://nodejs.org/) (LTS)
-- Системные зависимости [Tauri](https://v2.tauri.app/start/prerequisites/)
+- [Tauri system dependencies](https://v2.tauri.app/start/prerequisites/)
 
-### Запуск (dev)
+### Run (dev)
 ```bash
 npm install
 npm run tauri dev
 ```
 
-### Сборка
+### Build
 ```bash
 npm run tauri build
 ```
 
 ---
 
-## 🔌 Интеграция с opencode
+## 🔌 opencode integration
 
-Добавь в `~/.config/opencode/opencode.jsonc`:
+Add to `~/.config/opencode/opencode.jsonc`:
 
 ```jsonc
 {
@@ -65,53 +65,53 @@ npm run tauri build
 }
 ```
 
-`gateway-key` и `baseURL` видны на вкладке **Integrations** в приложении.
+`gateway-key` and `baseURL` are shown on the **Integrations** tab in the app.
 
 ---
 
-## 🏗️ Как это работает
+## 🏗️ How it works
 
-1. IDE шлёт запрос к локальному серверу (`/v1/chat/completions`) с gateway-ключом.
-2. Прокси выбирает аккаунт и создаёт DeepSeek-сессию (session chaining для контекста).
-3. Решает PoW-челлендж (DeepSeekHashV1, 23-раундовый Keccak).
-4. Отправляет запрос в веб-API DeepSeek, транслирует сообщения/тулы в DSML.
-5. Стримит ответ обратно, разбирая SSE: контент, размышления (`reasoning_content`), тул-вызовы (`tool_calls`).
+1. The IDE sends a request to the local server (`/v1/chat/completions`) with the gateway key.
+2. The proxy picks an account and creates a DeepSeek session (session chaining for context).
+3. Solves the PoW challenge (DeepSeekHashV1, 23-round Keccak).
+4. Sends the request to the DeepSeek web API, translating messages/tools into DSML.
+5. Streams the response back, parsing SSE: content, reasoning (`reasoning_content`), tool calls (`tool_calls`).
 
-### Архитектура
+### Architecture
 ```
 src-tauri/
 ├── src/
 │   ├── deepseek/
-│   │   ├── client.rs    # HTTP-клиент DeepSeek (reqwest, браузерные хедеры)
+│   │   ├── client.rs    # DeepSeek HTTP client (reqwest, browser-like headers)
 │   │   ├── pow.rs       # DeepSeekHashV1 (PoW)
-│   │   ├── dsml.rs      # конвертация сообщений/тулов в DSML и обратно
-│   │   ├── sse.rs       # SSE-парсер (fragments: THINK/RESPONSE)
-│   │   └── browser.rs   # рандомный UA + браузерные хедеры
-│   ├── server/mod.rs    # axum OpenAI-совместимый сервер
-│   ├── accounts.rs      # пул аккаунтов (round-robin)
-│   ├── config.rs        # конфиг (RwLock + файл)
-│   └── lib.rs           # Tauri-команды, окно логина
+│   │   ├── dsml.rs      # message/tool conversion to/from DSML
+│   │   ├── sse.rs       # SSE parser (fragments: THINK/RESPONSE)
+│   │   └── browser.rs   # random UA + browser-like headers
+│   ├── server/mod.rs    # axum OpenAI-compatible server
+│   ├── accounts.rs      # account pool (round-robin)
+│   ├── config.rs        # config (RwLock + file)
+│   └── lib.rs           # Tauri commands, login window
 src/                    # React UI (Tauri webview)
 ```
 
 ---
 
-## ⚠️ Дисклеймер
+## ⚠️ Disclaimer
 
-- Проект **неофициальный** и не связан с DeepSeek.
-- Использование бесплатного веб-аккаунта программно может нарушать [условия использования DeepSeek](https://chat.deepseek.com/terms). Делай это на свой риск.
-- Аккаунты могут получать **"Abnormal usage environment"** или блокировку при программном использовании. Прокси старается выглядеть как обычный браузер (хедеры, UA), но не гарантирует обход.
-- **Не распространяй и не храни токены в репозитории.** Токены и куки хранятся локально в конфиге приложения.
+- This project is **unofficial** and not affiliated with DeepSeek.
+- Programmatically using a free web account may violate [DeepSeek's terms of service](https://chat.deepseek.com/terms). Use at your own risk.
+- Accounts may get **"Abnormal usage environment"** or bans when used programmatically. The proxy tries to look like a normal browser (headers, UA) but does not guarantee bypass.
+- **Never commit or share tokens.** Tokens and cookies are stored locally in the app config.
 
 ---
 
-## ⭐ Статус
+## ⭐ Status
 
-- [x] Локальный OpenAI-совместимый сервер
-- [x] Вход через браузер + захват токена
-- [x] Мульти-аккаунт и round-robin
-- [x] Стриминг + размышления
+- [x] Local OpenAI-compatible server
+- [x] Browser login + token capture
+- [x] Multi-account and round-robin
+- [x] Streaming + reasoning
 - [x] Tool calling (DSML ↔ OpenAI)
-- [ ] Полный обход анти-бот детекции (TLS fingerprint)
-- [ ] Агент-сессии UI
-- [ ] Тесты
+- [ ] Full anti-bot detection bypass (TLS fingerprint)
+- [ ] Agent sessions UI
+- [ ] Tests
